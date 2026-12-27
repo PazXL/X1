@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Çağrı Düzgün">
+  <title>Çağrı Düzgün - Kalibrasyon Takip</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --card-bg: rgba(14, 18, 34, 0.70);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --danger: #f43f5e;
+      --warning: #fbbf24;
+      --success: #10b981;
+      --gold: #f59e0b;
+      --flag-red: #E30A17;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: env(safe-area-inset-top) 16px 80px 16px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Büyütülmüş, Canlı ve Belirgin Arka Plan Türk Bayrağı */
+    .bg-flag { position:fixed; top:0; left:0; width:100%; height:100%; height:100lvh; pointer-events:none; z-index:0; }
+    header { text-shadow:0 1px 8px rgba(0,0,0,.8); }
+    .brand-sub { color:#fff !important; }
+    .brand-title { background:none !important; -webkit-text-fill-color:#fff !important; }
+    .card, .kpi-box, .chip, .search-input { backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); }
+    .act-btn.done { color:#6ee7b7; border-color:rgba(16,185,129,.4); }
+    .card-foot { flex-wrap:wrap; gap:8px; }
+    .backup { display:none; width:100%; margin-bottom:12px; padding:10px; border-radius:12px; font-size:12.5px; font-weight:700; color:#fde047; background:#2a2208; border:1px solid #6b5510; }
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    header { padding: 18px 0 14px 0; }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .brand-wrap { display: flex; flex-direction: column; gap: 4px; }
+    .brand-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #fff;
+      background: rgba(227, 10, 23, 0.25);
+      border: 1px solid rgba(227, 10, 23, 0.5);
+      padding: 4px 10px;
+      border-radius: 20px;
+      width: fit-content;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .brand-tag svg {
+      width: 18px;
+      height: 12px;
+      border-radius: 2px;
+    }
+    .brand-title {
+      font-size: 26px;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #fff 40%, #bae6fd 80%, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-sub { margin: 0; font-size: 12px; color: var(--text-muted); }
+    .header-btns { display: flex; gap: 8px; position: relative; }
+    .btn-add {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #031525;
+      font-weight: 800;
+      border: none;
+      border-radius: 12px;
+      padding: 0 16px;
+      height: 42px;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 4px 16px var(--accent-glow);
+    }
+    .btn-menu {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .dropdown {
+      position: absolute;
+      top: 50px;
+      right: 0;
+      background: #111a2e;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 8px;
+      display: none;
+      flex-direction: column;
+      min-width: 240px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.8);
+      z-index: 100;
+    }
+    .dropdown.show { display: flex; }
+    .dropdown button {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 12px;
+      text-align: left;
+      font-size: 13.5px;
+      font-weight: 600;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dropdown button:active { background: rgba(255,255,255,0.08); }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 12px 10px;
+      text-align: center;
+    }
+    .kpi-num { font-size: 24px; font-weight: 800; }
+    .kpi-lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; font-weight: 600; }
+    .search-wrap { position: relative; margin-bottom: 12px; }
+    .search-input {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 12px 14px 12px 40px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+    .search-icon { position: absolute; left: 14px; top: 13px; color: var(--text-muted); font-size: 15px; }
+    
+    /* Kategori ve Dinamik Sayaç Çipleri */
+    .cats-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .cats-bar::-webkit-scrollbar { display: none; }
+    .chip {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip-count {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 1px 7px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .chip.active { background: #fff; color: #020617; border-color: #fff; font-weight: 800; }
+    .chip.active .chip-count { background: #020617; color: #fff; }
+    
+    .chip-add {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px dashed var(--accent);
+      color: var(--accent);
+      padding: 8px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .cards-list { display: flex; flex-direction: column; gap: 12px; margin-top: 6px; }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    .card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; }
+    .card.st-red::before { background: var(--danger); box-shadow: 0 0 10px var(--danger); }
+    .card.st-yellow::before { background: var(--warning); box-shadow: 0 0 10px var(--warning); }
+    .card.st-green::before { background: var(--success); }
+    .card.st-scrap::before { background: #64748b; }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .badge-cat {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    .badge-time {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+    .badge-red { background: rgba(244, 63, 94, 0.2); color: #fb7185; }
+    .badge-yellow { background: rgba(251, 191, 36, 0.2); color: #fde047; }
+    .badge-green { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+    .badge-scrap { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+    .card-title h3 { margin: 0; font-size: 17px; font-weight: 700; color: #fff; }
+    .card-title .serial { margin-top: 2px; font-size: 13px; color: var(--text-muted); font-family: monospace; }
+    
+    /* 3 Sütunlu Özellikler Izgarası (Rapor Numarası Eklendi) */
+    .specs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: rgba(0,0,0,0.3);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12px;
+    }
+    .specs-full {
+      grid-column: 1 / -1;
+      border-top: 1px dashed rgba(255,255,255,0.08);
+      padding-top: 6px;
+      margin-top: 2px;
+    }
+    .spec-cell { display: flex; flex-direction: column; gap: 2px; }
+    .spec-lbl { color: var(--text-muted); font-size: 10.5px; }
+    .spec-val { font-weight: 600; color: #e2e8f0; }
+    .spec-val.report { color: #38bdf8; font-family: monospace; font-size: 12.5px; }
+
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding-top: 10px;
+    }
+    .test-dates { font-size: 11.5px; color: var(--text-muted); line-height: 1.4; }
+    .test-dates strong { color: #fff; }
+    .card-actions { display: flex; gap: 6px; }
+    .act-btn {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--card-border);
+      color: #cbd5e1;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .act-btn.del { color: #fb7185; border-color: rgba(244, 63, 94, 0.3); }
+    .scrap-alert {
+      background: rgba(244, 63, 94, 0.1);
+      border: 1px dashed rgba(244, 63, 94, 0.4);
+      color: #fda4af;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 11.5px;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-end;
+      z-index: 200;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-sheet {
+      background: #111827;
+      width: 100%;
+      max-height: 90vh;
+      border-radius: 24px 24px 0 0;
+      padding: 20px 18px env(safe-area-inset-bottom) 18px;
+      overflow-y: auto;
+      border-top: 1px solid rgba(255,255,255,0.12);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .modal-header h2 { margin: 0; font-size: 18px; font-weight: 700; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 11.5px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; }
+    .field input, .field select {
+      width: 100%;
+      background: #0b111e;
+      border: 1px solid var(--card-border);
+      padding: 12px;
+      border-radius: 12px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+    .btn-submit {
+      width: 100%;
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #031525;
+      border: none;
+      padding: 14px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BÜYÜTÜLMÜŞ & CANLI ARKA PLAN TÜRK BAYRAĞI -->
+  <canvas class="bg-flag" id="flag" aria-hidden="true"></canvas>
+
+  <div class="container">
+    <header>
+      <div class="top-bar">
+        <div class="brand-wrap">
+          <div class="brand-tag">
+            <svg viewBox="0 0 1200 800">
+              <rect width="1200" height="800" fill="#E30A17"/>
+              <circle cx="425" cy="400" r="200" fill="#ffffff"/>
+              <circle cx="475" cy="400" r="160" fill="#E30A17"/>
+              <polygon fill="#ffffff" points="583.33,400 764.24,458.78 652.43,304.89 652.43,495.11 764.24,341.22"/>
+            </svg>
+            Fabrika Kalibrasyon Takip
+          </div>
+          <h1 class="brand-title">Çağrı DÜZGÜN</h1>
+          <p class="brand-sub">Endüstriyel Ekipman & Test Yönetimi</p>
+        </div>
+        <div class="header-btns">
+          <button class="btn-add" onclick="openItemModal()">+ Ekle</button>
+          <button class="btn-menu" onclick="toggleMenu()">⋯</button>
+          <div class="dropdown" id="actionMenu">
+            <button onclick="exportToExcel()">📊 Excel'e Aktar (.CSV)</button>
+            <button onclick="exportToICloud()">☁️ iCloud / Telefona Yedekle (.JSON)</button>
+            <button onclick="document.getElementById('importFile').click()">📥 Yedekten Geri Yükle</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SAYAÇLAR (DURUM BAZLI) -->
+      <div class="kpi-row">
+        <div class="kpi-box">
+          <div class="kpi-num" id="kpi-red" style="color:var(--danger)">0</div>
+          <div class="kpi-lbl">Geçen / Tarihsiz</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-num" id="kpi-yellow" style="color:var(--warning)">0</div>
+          <div class="kpi-lbl">≤30 Gün Kalan</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-num" id="kpi-green" style="color:var(--success)">0</div>
+          <div class="kpi-lbl">Geçerli</div>
+        </div>
+      </div>
+
+      <button class="backup" id="backupWarn" onclick="exportToICloud()"></button>
+      <!-- ARAMA (Rapor No İle de Arar) -->
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input type="search" id="searchInput" class="search-input" placeholder="Seri no, rapor no, marka, kişi ara..." oninput="renderCards()">
+      </div>
+
+      <!-- KATEGORİ SEKMELERİ & OTOMATİK ADET SAYAÇLARI -->
+      <div class="cats-bar" id="categoryBar"></div>
+    </header>
+
+    <!-- KARTLAR LİSTESİ -->
+    <main class="cards-list" id="cardsList"></main>
+  </div>
+
+  <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importData(event)">
+
+  <!-- EKLE / DÜZENLE MODALI -->
+  <div class="modal-backdrop" id="itemModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="modalTitle">Yeni Ekipman Ekle</h2>
+        <button class="act-btn" onclick="closeItemModal()">✕ Kapat</button>
+      </div>
+
+      <form id="equipmentForm" onsubmit="saveEquipment(event)">
+        <input type="hidden" id="item-id">
+
+        <div class="field">
+          <label>Ekipman Türü</label>
+          <select id="item-category"></select>
+        </div>
+
+        <div class="field">
+          <label>Marka / Model</label>
+          <input type="text" id="item-model" placeholder="Örn: Demag 10T Çift Kiriş">
+        </div>
+
+        <div class="field">
+          <label>Seri Numarası</label>
+          <input type="text" id="item-serial" placeholder="Örn: KRN-2024-04">
+        </div>
+
+        <!-- Rapor / Belge No Alanı -->
+        <div class="field">
+          <label>Rapor / Muayene Belge No (TÜV, MMO vb.)</label>
+          <input type="text" id="item-reportNo" placeholder="Örn: TUV-2026-0841 / MMO-8842">
+        </div>
+
+        <div class="field">
+          <label>Kaç Tonluk / Kapasite / Değer</label>
+          <input type="text" id="item-capacity" placeholder="Örn: 10 Ton, 250 Bar, 600V">
+        </div>
+
+        <div class="field">
+          <label>Kimin Kullandığı / Hat / İstasyon</label>
+          <input type="text" id="item-user" placeholder="Örn: Ahmet Demir / Pres Hattı">
+        </div>
+
+        <div class="field">
+          <label>Test Yapılış Tarihi</label>
+          <input type="date" id="item-lastDate" onchange="autoCalculateNextDate()">
+        </div>
+
+        <div class="field">
+          <label>Test Periyodu</label>
+          <select id="item-period" onchange="autoCalculateNextDate()">
+            <option value="3">3 Ay</option>
+            <option value="6">6 Ay</option>
+            <option value="12" selected>1 Yıl (12 Ay)</option>
+            <option value="24">2 Yıl (24 Ay)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Sonraki Test Tarihi (Otomatik Hesaplanır)</label>
+          <input type="date" id="item-nextDate">
+        </div>
+
+        <div class="field">
+          <label>Ekipman Durumu</label>
+          <select id="item-status" onchange="toggleScrapBox()">
+            <option value="Aktif">Aktif (Kullanımda)</option>
+            <option value="Hurda">Hurdaya Ayrıldı</option>
+          </select>
+        </div>
+
+        <div class="field" id="scrapBox" style="display:none;">
+          <label>Hurdaya Ayrılma Sebebi / Bilgisi</label>
+          <input type="text" id="item-scrapReason" placeholder="Örn: Çatlak tespit edildi, kullanılamaz">
+        </div>
+
+        <button type="submit" class="btn-submit">Kaydet</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- YENİ KATEGORİ TÜRÜ EKLEME MODALI -->
+  <div class="modal-backdrop" id="catModal">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Yeni Ekipman Türü</h2>
+        <button class="act-btn" onclick="closeCatModal()">✕ Kapat</button>
+      </div>
+      <div class="field">
+        <label>Yeni Türün Adı</label>
+        <input type="text" id="customCatName" placeholder="Örn: Caraskal, Lazer Metre">
+      </div>
+      <button type="button" class="btn-submit" onclick="saveCustomCategory()">Türü Listeye Ekle</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="testModal"><div class="modal-sheet">
+    <div class="modal-header"><h2>Test yapıldı</h2><button class="act-btn" onclick="closeTest()">✕ Kapat</button></div>
+    <div class="field"><label>Test tarihi</label><input type="date" id="test-date"></div>
+    <div class="field"><label>Yeni rapor / belge no</label><input type="text" id="test-report"></div>
+    <button class="btn-submit" onclick="saveTest()">Testi kaydet</button>
+  </div></div>
+
+  <script>
+    // KATEGORİLER
+    let categories = JSON.parse(localStorage.getItem('cagri_cats')) || [
+      "Kren", "Bez Sapan", "Emniyet Kemerleri", "Transpaletler",
+      "Mıknatıslar", "Manometreler", "Amper / Voltmetreler", "Yangın Hortumları"
+    ];
+
+    // EKİPMAN VERİLERİ (Rapor Numaraları Entegre Edildi)
+    let items = JSON.parse(localStorage.getItem('cagri_items')) || [
+      {
+        id: "1",
+        category: "Kren",
+        model: "Demag Çift Kiriş Tavan Vinç",
+        serial: "KR-2024-91",
+        reportNo: "TUV-2026-0841",
+        capacity: "10 Ton",
+        user: "Ağır İmalat / Ahmet Usta",
+        lastDate: "2026-02-15",
+        period: "12",
+        nextDate: "2027-02-15",
+        status: "Aktif",
+        scrapReason: ""
+      },
+      {
+        id: "2",
+        category: "Bez Sapan",
+        model: "SpanSet 4 Kat",
+        serial: "BS-019",
+        reportNo: "MMO-P-2026-112",
+        capacity: "5 Ton",
+        user: "Kalıphane",
+        lastDate: "2026-01-10",
+        period: "12",
+        nextDate: "2027-01-10",
+        status: "Aktif",
+        scrapReason: ""
+      }
+    ];
+
+    let activeFilter = "Hepsi";
+
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const cleanIds = () => items.forEach(it => it.id = String(it.id).replace(/[^\w-]/g, ''));
+    cleanIds();
+    const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    function addMonths(str, n) {
+      const [y,m,day] = str.split('-').map(Number);
+      const last = new Date(y, m-1+n+1, 0).getDate();
+      return iso(new Date(y, m-1+n, Math.min(day, last)));
+    }
+    function daysLeft(it) {
+      if (!it.nextDate) return null;
+      const t = new Date(); t.setHours(0,0,0,0);
+      return Math.round((new Date(it.nextDate + 'T00:00:00') - t) / 864e5);
+    }
+
+    let testId = null;
+    function openTest(id) {
+      testId = id;
+      document.getElementById('test-date').value = iso(new Date());
+      document.getElementById('test-report').value = '';
+      document.getElementById('testModal').classList.add('open');
+    }
+    function closeTest() { document.getElementById('testModal').classList.remove('open'); }
+    function saveTest() {
+      const it = items.find(x => x.id === testId);
+      const date = document.getElementById('test-date').value;
+      const report = document.getElementById('test-report').value.trim();
+      if (!it || !date) { alert('Test tarihini seç.'); return; }
+      (it.history = it.history || []).push({ lastDate: it.lastDate, reportNo: it.reportNo });
+      it.lastDate = date;
+      it.nextDate = addMonths(date, parseInt(it.period) || 12);
+      it.reportNo = report || '-';
+      saveStorage(); closeTest(); renderCards();
+    }
+    function checkBackup() {
+      const last = Number(localStorage.getItem('cagri_backup'));
+      const el = document.getElementById('backupWarn');
+      el.style.display = !last || Date.now() - last > 7*864e5 ? 'block' : 'none';
+      el.textContent = last ? '⚠️ 7 günden uzun süredir yedek alınmadı. Yedekle' : '⚠️ Henüz yedek alınmadı. Yedekle';
+    }
+
+    function saveStorage() {
+      localStorage.setItem('cagri_items', JSON.stringify(items));
+      localStorage.setItem('cagri_cats', JSON.stringify(categories));
+    }
+
+    function toggleMenu() {
+      document.getElementById('actionMenu').classList.toggle('show');
+    }
+
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.header-btns')) {
+        document.getElementById('actionMenu').classList.remove('show');
+      }
+    });
+
+    // Otomatik Tür Sayaçları ile Birlikte Sekmeleri Çiz
+    function renderCategories() {
+      const bar = document.getElementById('categoryBar');
+      bar.innerHTML = '';
+
+      // Tür bazında adet hesaplama
+      const counts = {};
+      let totalActive = 0;
+      let totalScrap = 0;
+
+      items.forEach(it => {
+        if (it.status === 'Hurda') {
+          totalScrap++;
+        } else {
+          totalActive++;
+          counts[it.category] = (counts[it.category] || 0) + 1;
+        }
+      });
+
+      // 'Hepsi' Çipi
+      const allBtn = document.createElement('button');
+      allBtn.className = 'chip ' + (activeFilter === 'Hepsi' ? 'active' : '');
+      allBtn.innerHTML = `Hepsi <span class="chip-count">${totalActive}</span>`;
+      allBtn.onclick = () => { activeFilter = 'Hepsi'; renderCategories(); renderCards(); };
+      bar.appendChild(allBtn);
+
+      // Kategori Çipleri (Sayaçlı)
+      categories.forEach(cat => {
+        const cCount = counts[cat] || 0;
+        const btn = document.createElement('button');
+        btn.className = 'chip ' + (activeFilter === cat ? 'active' : '');
+        btn.innerHTML = `${esc(cat)} <span class="chip-count">${cCount}</span>`;
+        btn.onclick = () => { activeFilter = cat; renderCategories(); renderCards(); };
+        bar.appendChild(btn);
+      });
+
+      // 'Hurda' Çipi (Sayaçlı)
+      const scrapBtn = document.createElement('button');
+      scrapBtn.className = 'chip ' + (activeFilter === 'Hurda' ? 'active' : '');
+      scrapBtn.innerHTML = `🛑 Hurdalar <span class="chip-count">${totalScrap}</span>`;
+      scrapBtn.onclick = () => { activeFilter = 'Hurda'; renderCategories(); renderCards(); };
+      bar.appendChild(scrapBtn);
+
+      // + Tür Ekle Butonu
+      const addBtn = document.createElement('button');
+      addBtn.className = 'chip-add';
+      addBtn.innerText = '+ Tür Ekle';
+      addBtn.onclick = openCatModal;
+      bar.appendChild(addBtn);
+
+      // Modal içi select güncelle
+      const select = document.getElementById('item-category');
+      select.innerHTML = '';
+      categories.forEach(c => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.innerText = c;
+        select.appendChild(opt);
+      });
+    }
+
+    function autoCalculateNextDate() {
+      const last = document.getElementById('item-lastDate').value;
+      const period = parseInt(document.getElementById('item-period').value) || 12;
+      if (!last) return;
+      document.getElementById('item-nextDate').value = addMonths(last, period);
+    }
+
+    function toggleScrapBox() {
+      const isScrap = document.getElementById('item-status').value === 'Hurda';
+      document.getElementById('scrapBox').style.display = isScrap ? 'block' : 'none';
+    }
+
+    function renderCards() {
+      const list = document.getElementById('cardsList');
+      const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+      list.innerHTML = '';
+
+      const today = new Date();
+      today.setHours(0,0,0,0);
+
+      let redCount = 0, yellowCount = 0, greenCount = 0;
+
+      items.forEach(it => {
+        if (it.status === 'Hurda') return;
+        const diff = daysLeft(it);
+        if (diff === null || diff < 0) redCount++;
+        else if (diff <= 30) yellowCount++;
+        else greenCount++;
+      });
+
+      document.getElementById('kpi-red').innerText = redCount;
+      document.getElementById('kpi-yellow').innerText = yellowCount;
+      document.getElementById('kpi-green').innerText = greenCount;
+
+      const filtered = items.filter(it => {
+        const matchText = (it.serial || '').toLowerCase().includes(q) ||
+                          (it.model || '').toLowerCase().includes(q) ||
+                          (it.reportNo || '').toLowerCase().includes(q) ||
+                          (it.user || '').toLowerCase().includes(q) ||
+                          (it.category || '').toLowerCase().includes(q);
+
+        if (activeFilter === 'Hurda') {
+          return it.status === 'Hurda' && matchText;
+        }
+        if (activeFilter !== 'Hepsi') {
+          return it.category === activeFilter && it.status !== 'Hurda' && matchText;
+        }
+        return it.status !== 'Hurda' && matchText;
+      });
+
+      const rank = it => daysLeft(it) ?? -1e9;
+      filtered.sort((a,b) => rank(a) - rank(b));
+
+      if (filtered.length === 0) {
+        list.innerHTML = '<div style="text-align:center; padding:40px 10px; color:#64748b;">Kayıtlı ekipman bulunamadı.</div>';
+        return;
+      }
+
+      filtered.forEach(it => {
+        let cardState = 'st-green';
+        let badgeHtml = '<span class="badge-time badge-green">✓ Geçerli</span>';
+
+        if (it.status === 'Hurda') {
+          cardState = 'st-scrap';
+          badgeHtml = '<span class="badge-time badge-scrap">🛑 Hurdaya Ayrıldı</span>';
+        } else if (!it.nextDate) {
+          cardState = 'st-red';
+          badgeHtml = '<span class="badge-time badge-red">❓ Tarih girilmemiş</span>';
+        } else {
+          const diffDays = daysLeft(it);
+          if (diffDays < 0) {
+            cardState = 'st-red';
+            badgeHtml = `<span class="badge-time badge-red">⚠️ Süresi ${Math.abs(diffDays)} Gün Geçti</span>`;
+          } else if (diffDays <= 30) {
+            cardState = 'st-yellow';
+            badgeHtml = `<span class="badge-time badge-yellow">⏳ ${diffDays} Gün Kaldı</span>`;
+          } else {
+            badgeHtml = `<span class="badge-time badge-green">✓ ${diffDays} Gün Var</span>`;
+          }
+        }
+
+        const div = document.createElement('div');
+        div.className = `card ${cardState}`;
+        div.innerHTML = `
+          <div class="card-head">
+            <span class="badge-cat">${esc(it.category || 'Ekipman')}</span>
+            ${badgeHtml}
+          </div>
+          <div class="card-title">
+            <h3>${esc(it.model || 'İsimsiz Ekipman')}</h3>
+            <div class="serial">Seri No: ${esc(it.serial || '-')}</div>
+          </div>
+          <div class="specs">
+            <div class="spec-cell">
+              <span class="spec-lbl">Kapasite / Tonaj</span>
+              <span class="spec-val">${esc(it.capacity || '-')}</span>
+            </div>
+            <div class="spec-cell">
+              <span class="spec-lbl">Kullanan / Sorumlu</span>
+              <span class="spec-val">${esc(it.user || '-')}</span>
+            </div>
+            <div class="spec-cell specs-full">
+              <span class="spec-lbl">Rapor / Belge No</span>
+              <span class="spec-val report">${esc(it.reportNo || 'Belirtilmedi')}</span>
+            </div>
+          </div>
+          ${it.status === 'Hurda' ? `<div class="scrap-alert">🛑 <strong>Hurda Sebebi:</strong> ${esc(it.scrapReason || 'Belirtilmedi')}</div>` : ''}
+          <div class="card-foot">
+            <div class="test-dates">
+              <div>Son Test: <strong>${esc(it.lastDate || '-')}</strong></div>
+              <div>Gelecek Test: <strong>${esc(it.nextDate || '-')}</strong></div>
+            </div>
+            <div class="card-actions">
+              ${it.status === 'Hurda' ? '' : `<button class="act-btn done" onclick="openTest('${it.id}')">✓ Test yapıldı</button>`}
+              <button class="act-btn" onclick="editItem('${it.id}')">Düzenle</button>
+              <button class="act-btn del" onclick="deleteItem('${it.id}')">Sil</button>
+            </div>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function openItemModal() {
+      document.getElementById('modalTitle').innerText = 'Yeni Ekipman Ekle';
+      document.getElementById('item-id').value = '';
+      document.getElementById('item-model').value = '';
+      document.getElementById('item-serial').value = '';
+      document.getElementById('item-reportNo').value = '';
+      document.getElementById('item-capacity').value = '';
+      document.getElementById('item-user').value = '';
+      document.getElementById('item-lastDate').value = iso(new Date());
+      document.getElementById('item-period').value = '12';
+      autoCalculateNextDate();
+      document.getElementById('item-status').value = 'Aktif';
+      document.getElementById('item-scrapReason').value = '';
+      toggleScrapBox();
+      document.getElementById('itemModal').classList.add('open');
+    }
+
+    function closeItemModal() {
+      document.getElementById('itemModal').classList.remove('open');
+    }
+
+    function saveEquipment(e) {
+      e.preventDefault();
+      const id = document.getElementById('item-id').value;
+      const data = {
+        id: id || Date.now().toString(),
+        category: document.getElementById('item-category').value,
+        model: document.getElementById('item-model').value.trim() || 'İsimsiz Ekipman',
+        serial: document.getElementById('item-serial').value.trim() || '-',
+        reportNo: document.getElementById('item-reportNo').value.trim() || '-',
+        capacity: document.getElementById('item-capacity').value.trim(),
+        user: document.getElementById('item-user').value.trim(),
+        lastDate: document.getElementById('item-lastDate').value,
+        period: document.getElementById('item-period').value,
+        nextDate: document.getElementById('item-nextDate').value,
+        status: document.getElementById('item-status').value,
+        scrapReason: document.getElementById('item-scrapReason').value.trim()
+      };
+
+      if (id) {
+        const idx = items.findIndex(x => x.id === id);
+        if (idx !== -1) items[idx] = { ...items[idx], ...data };
+      } else {
+        items.unshift(data);
+      }
+
+      saveStorage();
+      closeItemModal();
+      renderCategories();
+      renderCards();
+    }
+
+    function editItem(id) {
+      const it = items.find(x => x.id === id);
+      if (!it) return;
+      document.getElementById('modalTitle').innerText = 'Ekipmanı Düzenle';
+      document.getElementById('item-id').value = it.id;
+      document.getElementById('item-category').value = it.category;
+      document.getElementById('item-model').value = it.model;
+      document.getElementById('item-serial').value = it.serial;
+      document.getElementById('item-reportNo').value = it.reportNo || '';
+      document.getElementById('item-capacity').value = it.capacity || '';
+      document.getElementById('item-user').value = it.user || '';
+      document.getElementById('item-lastDate').value = it.lastDate || '';
+      document.getElementById('item-period').value = it.period || '12';
+      document.getElementById('item-nextDate').value = it.nextDate || '';
+      document.getElementById('item-status').value = it.status || 'Aktif';
+      document.getElementById('item-scrapReason').value = it.scrapReason || '';
+      toggleScrapBox();
+      document.getElementById('itemModal').classList.add('open');
+    }
+
+    function deleteItem(id) {
+      if (confirm('Bu ekipman kaydını silmek istediğinize emin misiniz?')) {
+        items = items.filter(x => x.id !== id);
+        saveStorage();
+        renderCategories();
+        renderCards();
+      }
+    }
+
+    function openCatModal() {
+      document.getElementById('customCatName').value = '';
+      document.getElementById('catModal').classList.add('open');
+    }
+
+    function closeCatModal() {
+      document.getElementById('catModal').classList.remove('open');
+    }
+
+    function saveCustomCategory() {
+      const val = document.getElementById('customCatName').value.trim();
+      if (val && !categories.includes(val)) {
+        categories.push(val);
+        saveStorage();
+        renderCategories();
+        closeCatModal();
+      }
+    }
+
+    // EXCEL ÇIKTISI (Rapor No Sütunu Eklendi)
+    function exportToExcel() {
+      let csv = "\uFEFFTür;Model;Seri No;Rapor/Belge No;Kapasite/Tonaj;Kullanan/Hat;Son Test;Gelecek Test;Durum;Hurda Nedeni\n";
+      items.forEach(it => {
+        csv += [it.category, it.model, it.serial, it.reportNo, it.capacity, it.user, it.lastDate, it.nextDate, it.status, it.scrapReason]
+          .map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(';') + '\n';
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `Kalibrasyon_Cagri_Duzgun_${iso(new Date())}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // iCLOUD YEDEK DOSYASI
+    function exportToICloud() {
+      const data = {
+        author: "Çağrı DÜZGÜN",
+        date: new Date().toISOString(),
+        categories: categories,
+        items: items
+      };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      localStorage.setItem('cagri_backup', Date.now()); checkBackup();
+      link.download = `Cagri_Duzgun_Yedek_${iso(new Date())}.json`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function importData(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          if (parsed.items && Array.isArray(parsed.items)) {
+            items = parsed.items; cleanIds();
+            if (parsed.categories) categories = parsed.categories;
+            saveStorage();
+            renderCategories();
+            renderCards();
+            alert('Yedek başarıyla yüklendi!');
+          }
+        } catch (err) {
+          alert('Geçersiz yedek dosyası!');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // BAŞLANGIÇ ÇAĞRISI
+    renderCategories();
+    renderCards();
+    checkBackup();
+
+    // İpek kumaş görünümlü dikey Türk bayrağı (WebGL)
+    (function () {
+      const c = document.getElementById('flag');
+      c.style.background = '#c40812';
+      const gl = c.getContext('webgl');
+      if (!gl) return;
+      const fs = `
+      #ifdef GL_FRAGMENT_PRECISION_HIGH
+      precision highp float;
+      #else
+      precision mediump float;
+      #endif
+      uniform vec2 res; uniform float t;
+      // kumaşın yüksekliği: üst üste binen kıvrımlar
+      float cloth(vec2 p) {
+        float w = sin(p.x*5.0 + p.y*2.2 - t*1.7);
+        float a = sin(p.x*2.3 - p.y*4.1 - t*1.2 + w*0.6);
+        float b = sin(p.x*9.0 + p.y*3.0 - t*2.6 + a);
+        return w*0.55 + a*0.35 + b*0.10;
+      }
+      void main() {
+        vec2 px = vec2(gl_FragCoord.x, res.y - gl_FragCoord.y);
+        vec2 p = px / res.x;
+        float e = 0.004, h = cloth(p);
+        vec2 g = vec2(cloth(p+vec2(e,0.0))-h, cloth(p+vec2(0.0,e))-h) / e;
+        float k = min(res.x/400.0, res.y/600.0);
+        vec2 v = (px - res*0.5)/k + g*3.2;
+        vec2 f = vec2(300.0 + v.y, 200.0 - v.x);
+        float aa = 1.2/k;
+        float moon = min(100.0 - length(f - vec2(200.0,200.0)), length(f - vec2(225.0,200.0)) - 80.0);
+        vec2 s = f - vec2(341.7,200.0);
+        float ang = abs(mod(atan(s.y, -s.x) + 0.628318, 1.256637) - 0.628318);
+        vec2 q = length(s) * vec2(cos(ang), sin(ang));
+        vec2 ed = vec2(19.098*0.809017 - 50.0, 19.098*0.587785);
+        float star = (ed.x*q.y - ed.y*(q.x - 50.0)) / length(ed);
+        float white = smoothstep(-aa, aa, max(moon, star));
+        vec3 col = mix(vec3(0.84,0.02,0.07), vec3(0.98,0.96,0.94), white);
+        vec3 n = normalize(vec3(-g*0.17, 1.0));
+        vec3 l = normalize(vec3(-0.5,-0.55,0.68));
+        float diff = max(dot(n,l), 0.0);
+        float spec = pow(max(dot(n, normalize(l+vec3(0.0,0.0,1.0))), 0.0), 26.0);
+        col *= 0.28 + 1.02*diff;
+        col += mix(vec3(1.0,0.35,0.3), vec3(1.0), white) * spec * 0.45;
+        col *= 0.96 + 0.04*sin(px.x*2.1)*sin(px.y*2.1);      // dokuma izi
+        vec2 d = px/res - 0.5;
+        col *= 1.0 - dot(d,d)*0.75;                           // kenar gölgesi
+        gl_FragColor = vec4(col, 1.0);
+      }`;
+      const make = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+      const pr = gl.createProgram();
+      gl.attachShader(pr, make(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a,0.0,1.0); }'));
+      gl.attachShader(pr, make(gl.FRAGMENT_SHADER, fs));
+      gl.linkProgram(pr);
+      if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
+      gl.useProgram(pr);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+      const a = gl.getAttribLocation(pr, 'a');
+      gl.enableVertexAttribArray(a);
+      gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+      const uRes = gl.getUniformLocation(pr, 'res'), uT = gl.getUniformLocation(pr, 't');
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let prev = -99;
+      function draw(ms) {
+        if (!still) requestAnimationFrame(draw);
+        if (ms - prev < 33) return;
+        prev = ms;
+        const dpr = Math.min(devicePixelRatio || 1, 1.5);
+        const w = Math.round(c.clientWidth*dpr), h = Math.round(c.clientHeight*dpr);
+        if (c.width !== w || c.height !== h) { c.width = w; c.height = h; gl.viewport(0,0,w,h); }
+        gl.uniform2f(uRes, w, h);
+        gl.uniform1f(uT, (ms/1000) % 628.318);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
+      requestAnimationFrame(draw);
+    })();
+  </script>
+</body>
+</html>
